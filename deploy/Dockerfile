@@ -75,7 +75,7 @@ RUN --mount=type=cache,target=/go/pkg/mod,sharing=locked \
 # bws, the Bitwarden Secrets Manager CLI: backup-manager's secret-manager
 # recovery drill reads the backup key back from Bitwarden with it. Pinned to
 # a release, and checked against that release's published SHA-256 digests.
-FROM alpine:3.24 AS bws
+FROM alpine:3.25 AS bws
 ARG TARGETARCH
 ARG BWS_VERSION=2.1.0
 RUN apk add --no-cache curl unzip \
@@ -89,7 +89,7 @@ RUN apk add --no-cache curl unzip \
     && unzip -o /tmp/bws.zip -d /tmp/bws \
     && install -m 0755 /tmp/bws/bws /usr/local/bin/bws
 
-FROM alpine:3.24
+FROM alpine:3.25
 # graphify-provider execs the `graphify` CLI (PyPI `graphifyy`) as a
 # subprocess -- python3/pipx are added here, once, for the whole shared
 # image, rather than giving that one service its own base image.
