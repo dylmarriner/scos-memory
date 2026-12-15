@@ -9,7 +9,7 @@ WORKFLOWS = (
     ".github/workflows/p4-hybrid-retrieval.yml",
     ".github/workflows/model-runtime.yml",
 )
-PATCHED_GO = "1.26.10"  # Go 2026-10-19 crypto/x509 security release.
+PATCHED_GO = "1.26.12"  # Go 2026-12-08 stdlib security release (supersedes 1.26.10/1.26.11).
 
 
 class CISupplyChainTests(unittest.TestCase):
@@ -22,7 +22,7 @@ class CISupplyChainTests(unittest.TestCase):
                 self.assertTrue(all(version == PATCHED_GO for version in versions), versions)
 
     def test_module_toolchain_cannot_downgrade_to_vulnerable_patch(self):
-        self.assertRegex((ROOT / "go.mod").read_text(), r"(?m)^toolchain go1\.26\.10$")
+        self.assertRegex((ROOT / "go.mod").read_text(), r"(?m)^toolchain go1\.26\.12$")
 
     def test_govulncheck_fails_closed_and_is_exercised_by_ci(self):
         text = (ROOT / WORKFLOWS[0]).read_text()
