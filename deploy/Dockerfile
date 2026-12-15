@@ -18,10 +18,10 @@
 # Adding a service means adding its name to SERVICES below and giving it a
 # `command:` in compose -- nothing else.
 
-# Security-patched Go 1.27.3 build image (2026-10-19 crypto/x509 fix).
-# The module's minimum preferred toolchain is Go 1.26.10; the build stage
+# Security-patched Go 1.27.5 build image (2026-12 stdlib security fixes).
+# The module's minimum preferred toolchain is Go 1.26.12; the build stage
 # intentionally uses a newer, patched Go 1.27 release.
-FROM golang:1.27.3-alpine AS build
+FROM golang:1.27.5-alpine AS build
 # CGO_ENABLED=1: code-intelligence's Tree-sitter parsers (tree-sitter-go,
 # -javascript, -python, -rust, -typescript) are cgo bindings around the C
 # tree-sitter runtime -- built with CGO disabled their Go files are excluded
@@ -75,7 +75,7 @@ RUN --mount=type=cache,target=/go/pkg/mod,sharing=locked \
 # bws, the Bitwarden Secrets Manager CLI: backup-manager's secret-manager
 # recovery drill reads the backup key back from Bitwarden with it. Pinned to
 # a release, and checked against that release's published SHA-256 digests.
-FROM alpine:3.24 AS bws
+FROM alpine:3.25 AS bws
 ARG TARGETARCH
 ARG BWS_VERSION=2.1.0
 RUN apk add --no-cache curl unzip \
@@ -89,7 +89,7 @@ RUN apk add --no-cache curl unzip \
     && unzip -o /tmp/bws.zip -d /tmp/bws \
     && install -m 0755 /tmp/bws/bws /usr/local/bin/bws
 
-FROM alpine:3.24
+FROM alpine:3.25
 # graphify-provider execs the `graphify` CLI (PyPI `graphifyy`) as a
 # subprocess -- python3/pipx are added here, once, for the whole shared
 # image, rather than giving that one service its own base image.
@@ -102,7 +102,7 @@ ENV PIPX_HOME=/opt/pipx PIPX_BIN_DIR=/usr/local/bin
 # git is what backup-manager mirrors the OKF repository with. The postgresql17
 # server runs only inside backup-manager's point-in-time recovery drill, as a
 # scratch cluster on a private socket that replays archived WAL.
-# apk upgrade first: the alpine:3.24 tag lags the release repository, and a
+# apk upgrade first: the alpine:3.25 tag lags the release repository, and a
 # package already in the base image (libexpat, musl, busybox) only picks up a
 # security fix if it is upgraded here.
 RUN apk upgrade --no-cache \
